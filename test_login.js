@@ -41,15 +41,15 @@ const testCases = [
   },
   {
     id: 'TC05',
-    name: 'Nhập sai Tên đăng nhập',
-    username: 'admin_wrong',
-    password: '123456',
+    name: 'Tài khoản chưa đăng ký / không tồn tại trong hệ thống',
+    username: 'user_chua_dang_ky',
+    password: 'password123',
     expectedType: 'error',
     expectedMessage: 'Tên đăng nhập hoặc mật khẩu không đúng.'
   },
   {
     id: 'TC06',
-    name: 'Nhập sai Mật khẩu',
+    name: 'Tài khoản đã đăng ký nhưng nhập sai mật khẩu',
     username: 'admin',
     password: 'wrong_password',
     expectedType: 'error',
