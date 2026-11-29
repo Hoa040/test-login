@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập - ShopDemo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="auth-container">
+    <section class="auth-card" aria-labelledby="login-heading">
+      <div class="brand-row">
+        <span class="brand-mark" aria-hidden="true">SD</span>
+        <span class="brand-name">ShopDemo</span>
+      </div>
+
+      <h1 id="login-heading">Đăng nhập</h1>
+      <p class="subtitle">Tài khoản mẫu: <code>admin</code> / <code>123456</code></p>
+
+      <div id="error-message" class="error-banner" role="alert" aria-live="polite" hidden></div>
+
+      <form id="login-form" aria-labelledby="login-heading" novalidate>
+        <div class="form-group">
+          <label for="username">Tên đăng nhập <span aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            autocomplete="username"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="next"
+            aria-invalid="false"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mật khẩu <span aria-hidden="true">*</span></label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              aria-invalid="false"
+              required
+            >
+            <button
+              type="button"
+              id="toggle-password"
+              class="toggle-btn"
+              aria-pressed="false"
+              aria-label="Hiện mật khẩu"
+            >
+              Hiện
+            </button>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="checkbox-inline" for="remember-me">
+            <input type="checkbox" id="remember-me" name="remember_me">
+            <span>Ghi nhớ đăng nhập</span>
+          </label>
+          <button type="button" id="forgot-password-btn" class="link-btn">Quên mật khẩu?</button>
+        </div>
+
+        <button type="submit" id="login-btn" class="submit-btn">Đăng nhập</button>
+      </form>
+
+      <div class="auth-divider" role="separator"><span>hoặc</span></div>
+
+      <p class="auth-footer">
+        Chưa có tài khoản?
+        <button type="button" id="open-register-btn" class="link-btn">Đăng ký ngay</button>
+      </p>
+    </section>
+  </main>
+
+  <dialog id="register-dialog" class="modal-dialog" aria-labelledby="register-title" closedby="any">
+    <div class="dialog-header">
+      <h1 id="register-title">Đăng ký tài khoản</h1>
+      <button type="button" class="icon-close-btn" id="close-register-x" aria-label="Đóng">×</button>
+    </div>
+    <p class="subtitle">Tạo tài khoản mới để đăng nhập vào ShopDemo.</p>
+    <div id="reg-message" class="error-banner" role="alert" aria-live="polite" hidden></div>
+
+    <form id="register-form" novalidate>
+      <div class="form-group">
+        <label for="reg-username">Tên đăng nhập <span aria-hidden="true">*</span></label>
+        <input
+          type="text"
+          id="reg-username"
+          name="reg_username"
+          autocomplete="username"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          autofocus
+          required
+        >
+      </div>
+      <div class="form-group">
+        <label for="reg-email">Email <span aria-hidden="true">*</span></label>
+        <input type="email" id="reg-email" name="reg_email" autocomplete="email" required>
+      </div>
+      <div class="form-group">
+        <label for="reg-password">Mật khẩu <span aria-hidden="true">*</span></label>
+        <input
+          type="password"
+          id="reg-password"
+          name="reg_password"
+          autocomplete="new-password"
+          minlength="6"
+          required
+        >
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="close-register-btn" class="submit-btn secondary-btn">Hủy</button>
+        <button type="submit" id="register-submit-btn" class="submit-btn">Đăng ký</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="forgot-dialog" class="modal-dialog" aria-labelledby="forgot-title" closedby="any">
+    <div class="dialog-header">
+      <h1 id="forgot-title">Khôi phục mật khẩu</h1>
+      <button type="button" class="icon-close-btn" id="close-forgot-x" aria-label="Đóng">×</button>
+    </div>
+    <p class="subtitle">Nhập tên đăng nhập hoặc email để nhận hướng dẫn đặt lại mật khẩu.</p>
+    <div id="forgot-feedback" class="info-banner" role="status" aria-live="polite" hidden></div>
+
+    <form id="forgot-form" novalidate>
+      <div class="form-group">
+        <label for="forgot-account">Tên đăng nhập hoặc Email <span aria-hidden="true">*</span></label>
+        <input type="text" id="forgot-account" name="forgot_account" autofocus required>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="close-forgot-btn" class="submit-btn secondary-btn">Đóng</button>
+        <button type="submit" id="forgot-submit-btn" class="submit-btn">Gửi yêu cầu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const DEFAULT_USERS = { admin: '123456' };
+
+    function getUsers() {
+      try {
+        const stored = JSON.parse(localStorage.getItem('demoUsers') || '{}');
+        return { ...DEFAULT_USERS, ...stored };
+      } catch {
+        return { ...DEFAULT_USERS };
+      }
+    }
+
+    const form = document.getElementById('login-form');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const rememberCheckbox = document.getElementById('remember-me');
+    const togglePasswordBtn = document.getElementById('toggle-password');
+    const errorBanner = document.getElementById('error-message');
+
+    const remembered = localStorage.getItem('rememberedUser');
+    if (remembered) {
+      usernameInput.value = remembered;
+      rememberCheckbox.checked = true;
+    }
+
+    function showError(message, invalidFields = []) {
+      errorBanner.textContent = message;
+      errorBanner.hidden = false;
+      usernameInput.setAttribute('aria-invalid', invalidFields.includes(usernameInput) ? 'true' : 'false');
+      passwordInput.setAttribute('aria-invalid', invalidFields.includes(passwordInput) ? 'true' : 'false');
+      if (invalidFields.length > 0) {
+        invalidFields[0].focus();
+      }
+    }
+
+    function clearFieldError(input) {
+      input.setAttribute('aria-invalid', 'false');
+      if (!errorBanner.hidden) {
+        errorBanner.hidden = true;
+        errorBanner.textContent = '';
+      }
+    }
+
+    usernameInput.addEventListener('input', () => clearFieldError(usernameInput));
+    passwordInput.addEventListener('input', () => clearFieldError(passwordInput));
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      togglePasswordBtn.setAttribute('aria-pressed', String(isHidden));
+      togglePasswordBtn.setAttribute('aria-label', isHidden ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+      togglePasswordBtn.textContent = isHidden ? 'Ẩn' : 'Hiện';
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username && !password) {
+        showError('Vui lòng nhập tên đăng nhập và mật khẩu.', [usernameInput, passwordInput]);
+        return;
+      }
+
+      if (!username) {
+        showError('Vui lòng nhập tên đăng nhập.', [usernameInput]);
+        return;
+      }
+
+      if (!password) {
+        showError('Vui lòng nhập mật khẩu.', [passwordInput]);
+        return;
+      }
+
+      const users = getUsers();
+      if (!Object.prototype.hasOwnProperty.call(users, username) || users[username] !== password) {
+        showError('Tên đăng nhập hoặc mật khẩu không đúng.', [usernameInput, passwordInput]);
+        return;
+      }
+
+      if (rememberCheckbox.checked) {
+        localStorage.setItem('rememberedUser', username);
+      } else {
+        localStorage.removeItem('rememberedUser');
+      }
+
+      sessionStorage.setItem('loggedInUser', username);
+      window.location.href = 'dashboard.html';
+    });
+
+    // Register modal
+    const registerDialog = document.getElementById('register-dialog');
+    const registerForm = document.getElementById('register-form');
+    const regMessage = document.getElementById('reg-message');
+
+    document.getElementById('open-register-btn').addEventListener('click', () => {
+      regMessage.hidden = true;
+      registerForm.reset();
+      registerDialog.showModal();
+    });
+    document.getElementById('close-register-btn').addEventListener('click', () => registerDialog.close());
+    document.getElementById('close-register-x').addEventListener('click', () => registerDialog.close());
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const regUser = document.getElementById('reg-username').value.trim();
+      const regEmail = document.getElementById('reg-email').value.trim();
+      const regPass = document.getElementById('reg-password').value;
+
+      if (!regUser || !regEmail || !regPass) {
+        regMessage.className = 'error-banner';
+        regMessage.textContent = 'Vui lòng điền đầy đủ thông tin đăng ký.';
+        regMessage.hidden = false;
+        return;
+      }
+      if (regPass.length < 6) {
+        regMessage.className = 'error-banner';
+        regMessage.textContent = 'Mật khẩu phải có ít nhất 6 ký tự.';
+        regMessage.hidden = false;
+        return;
+      }
+
+      const users = getUsers();
+      if (Object.prototype.hasOwnProperty.call(users, regUser)) {
+        regMessage.className = 'error-banner';
+        regMessage.textContent = 'Tên đăng nhập đã tồn tại.';
+        regMessage.hidden = false;
+        return;
+      }
+
+      const stored = JSON.parse(localStorage.getItem('demoUsers') || '{}');
+      stored[regUser] = regPass;
+      localStorage.setItem('demoUsers', JSON.stringify(stored));
+
+      usernameInput.value = regUser;
+      passwordInput.value = '';
+      registerDialog.close();
+      passwordInput.focus();
+    });
+
+    // Forgot password modal
+    const forgotDialog = document.getElementById('forgot-dialog');
+    const forgotForm = document.getElementById('forgot-form');
+    const forgotFeedback = document.getElementById('forgot-feedback');
+
+    document.getElementById('forgot-password-btn').addEventListener('click', () => {
+      forgotFeedback.hidden = true;
+      forgotForm.reset();
+      forgotDialog.showModal();
+    });
+    document.getElementById('close-forgot-btn').addEventListener('click', () => forgotDialog.close());
+    document.getElementById('close-forgot-x').addEventListener('click', () => forgotDialog.close());
+
+    forgotForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const account = document.getElementById('forgot-account').value.trim();
+      if (!account) {
+        forgotFeedback.className = 'error-banner';
+        forgotFeedback.textContent = 'Vui lòng nhập tên đăng nhập hoặc email.';
+        forgotFeedback.hidden = false;
+        return;
+      }
+      forgotFeedback.className = 'info-banner';
+      forgotFeedback.textContent = `Đã gửi liên kết khôi phục mật khẩu cho "${account}" (mô phỏng).`;
+      forgotFeedback.hidden = false;
+    });
+  </script>
+</body>
+</html>
