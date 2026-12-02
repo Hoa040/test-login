@@ -100,6 +100,54 @@
     </section>
   </main>
 
+  <dialog id="cart-dialog" class="cart-drawer" aria-labelledby="cart-title" closedby="any">
+    <div class="cart-drawer-header">
+      <div class="cart-drawer-title-group">
+        <h2 id="cart-title">Giỏ hàng</h2>
+        <span id="cart-drawer-count" class="product-count">0 sản phẩm</span>
+      </div>
+      <button type="button" id="close-cart-btn" class="icon-close-btn" aria-label="Đóng giỏ hàng">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="cart-drawer-body">
+      <div id="cart-feedback" class="info-banner" role="status" aria-live="polite" hidden></div>
+      <div id="cart-content"></div>
+    </div>
+
+    <div id="cart-footer" class="cart-drawer-footer" hidden>
+      <div id="cart-shipping-hint" class="cart-shipping-hint" hidden>
+        <p id="cart-shipping-hint-text"></p>
+        <div class="cart-shipping-track" aria-hidden="true">
+          <div id="cart-shipping-fill" class="cart-shipping-fill"></div>
+        </div>
+      </div>
+
+      <div class="cart-summary">
+        <div class="cart-summary-row">
+          <span>Tạm tính</span>
+          <span id="cart-subtotal">0 ₫</span>
+        </div>
+        <div class="cart-summary-row">
+          <span>Phí giao hàng</span>
+          <span id="cart-shipping">30.000 ₫</span>
+        </div>
+        <div class="cart-summary-row cart-summary-total">
+          <span>Tổng cộng</span>
+          <span id="cart-total">0 ₫</span>
+        </div>
+      </div>
+
+      <div class="cart-footer-actions">
+        <button type="button" id="clear-cart-btn" class="submit-btn secondary-btn">Xóa hết</button>
+        <button type="button" id="checkout-btn" class="submit-btn">Thanh toán</button>
+      </div>
+    </div>
+  </dialog>
+
   <script>
     const user = sessionStorage.getItem('loggedInUser');
     if (!user) {
@@ -172,9 +220,12 @@
       }
     ];
 
+    const SHIPPING_FREE_THRESHOLD = 500000;
+    const SHIPPING_FEE = 30000;
+    const CART_STORAGE_KEY = user ? `shopdemo_cart_${user}` : 'shopdemo_cart_guest';
+
     let activeCategory = 'all';
     let searchQuery = '';
-    let cartCount = 0;
 
     const grid = document.getElementById('product-grid');
     const countEl = document.getElementById('product-count');
@@ -182,8 +233,179 @@
     const cartBtn = document.getElementById('cart-btn');
     const searchInput = document.getElementById('search-input');
 
+    const cartDialog = document.getElementById('cart-dialog');
+    const closeCartBtn = document.getElementById('close-cart-btn');
+    const cartDrawerCount = document.getElementById('cart-drawer-count');
+    const cartFeedback = document.getElementById('cart-feedback');
+    const cartContent = document.getElementById('cart-content');
+    const cartFooter = document.getElementById('cart-footer');
+    const cartSubtotalEl = document.getElementById('cart-subtotal');
+    const cartShippingEl = document.getElementById('cart-shipping');
+    const cartTotalEl = document.getElementById('cart-total');
+    const cartShippingHint = document.getElementById('cart-shipping-hint');
+    const cartShippingHintText = document.getElementById('cart-shipping-hint-text');
+    const cartShippingFill = document.getElementById('cart-shipping-fill');
+    const clearCartBtn = document.getElementById('clear-cart-btn');
+    const checkoutBtn = document.getElementById('checkout-btn');
+
     function formatPrice(amount) {
       return `${amount.toLocaleString('vi-VN')} ₫`;
+    }
+
+    function getProductBySku(sku) {
+      return PRODUCTS.find((p) => p.sku === sku);
+    }
+
+    function loadCart() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(
+          (entry) =>
+            entry &&
+            typeof entry.sku === 'string' &&
+            getProductBySku(entry.sku) &&
+            Number.isInteger(entry.quantity) &&
+            entry.quantity > 0
+        );
+      } catch {
+        return [];
+      }
+    }
+
+    let cart = loadCart();
+
+    function saveCart() {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    }
+
+    function getTotalItems() {
+      return cart.reduce((sum, item) => sum + item.quantity, 0);
+    }
+
+    function getSubtotal() {
+      return cart.reduce((sum, item) => {
+        const product = getProductBySku(item.sku);
+        return sum + (product ? product.price * item.quantity : 0);
+      }, 0);
+    }
+
+    function syncCartBadge() {
+      const totalItems = getTotalItems();
+      cartBadge.textContent = String(totalItems);
+      cartBtn.classList.toggle('has-items', totalItems > 0);
+      cartBtn.setAttribute('aria-label', `Giỏ hàng có ${totalItems} sản phẩm`);
+      cartDrawerCount.textContent = `${totalItems} sản phẩm`;
+    }
+
+    function renderCart() {
+      syncCartBadge();
+
+      if (cart.length === 0) {
+        cartFooter.hidden = true;
+        cartContent.innerHTML = `
+          <div class="cart-empty">
+            <p>Giỏ hàng của bạn đang trống</p>
+            <button type="button" class="submit-btn secondary-btn" data-action="continue">Tiếp tục mua sắm</button>
+          </div>
+        `;
+        return;
+      }
+
+      const list = document.createElement('ul');
+      list.className = 'cart-list';
+
+      for (const item of cart) {
+        const product = getProductBySku(item.sku);
+        if (!product) continue;
+
+        const li = document.createElement('li');
+        li.className = 'cart-item';
+        li.innerHTML = `
+          <div class="cart-item-thumb" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              ${product.icon}
+            </svg>
+          </div>
+          <div class="cart-item-details">
+            <div class="cart-item-top">
+              <p class="cart-item-name">${product.name}</p>
+              <button type="button" class="cart-remove-btn" data-action="remove" data-sku="${product.sku}" aria-label="Xóa ${product.name}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+            <span class="cart-item-unit">${formatPrice(product.price)} / sản phẩm</span>
+            <div class="cart-item-bottom">
+              <div class="qty-stepper" role="group" aria-label="Số lượng ${product.name}">
+                <button type="button" class="qty-btn" data-action="decrease" data-sku="${product.sku}" aria-label="Giảm số lượng">−</button>
+                <span class="qty-value">${item.quantity}</span>
+                <button type="button" class="qty-btn" data-action="increase" data-sku="${product.sku}" aria-label="Tăng số lượng">+</button>
+              </div>
+              <span class="cart-item-total">${formatPrice(product.price * item.quantity)}</span>
+            </div>
+          </div>
+        `;
+        list.appendChild(li);
+      }
+
+      cartContent.innerHTML = '';
+      cartContent.appendChild(list);
+
+      const subtotal = getSubtotal();
+      const shipping = subtotal >= SHIPPING_FREE_THRESHOLD ? 0 : SHIPPING_FEE;
+      const total = subtotal + shipping;
+
+      if (subtotal < SHIPPING_FREE_THRESHOLD) {
+        const remaining = SHIPPING_FREE_THRESHOLD - subtotal;
+        const ratio = Math.min(1, subtotal / SHIPPING_FREE_THRESHOLD);
+        cartShippingHintText.textContent = `Mua thêm ${formatPrice(remaining)} để được miễn phí giao hàng`;
+        cartShippingFill.style.transform = `scaleX(${ratio})`;
+        cartShippingHint.hidden = false;
+      } else {
+        cartShippingHint.hidden = true;
+      }
+
+      cartSubtotalEl.textContent = formatPrice(subtotal);
+      cartShippingEl.textContent = shipping === 0 ? 'Miễn phí' : formatPrice(shipping);
+      cartTotalEl.textContent = formatPrice(total);
+      cartFooter.hidden = false;
+    }
+
+    function addToCart(sku) {
+      if (!getProductBySku(sku)) return;
+      const existing = cart.find((item) => item.sku === sku);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ sku, quantity: 1 });
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function changeItemQuantity(sku, delta) {
+      const index = cart.findIndex((item) => item.sku === sku);
+      if (index === -1) return;
+      cart[index].quantity += delta;
+      if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function removeItem(sku) {
+      cart = cart.filter((item) => item.sku !== sku);
+      saveCart();
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveCart();
+      renderCart();
     }
 
     function renderProducts() {
@@ -232,13 +454,55 @@
     grid.addEventListener('click', (e) => {
       const btn = e.target.closest('.add-cart-btn');
       if (!btn) return;
-      cartCount += 1;
-      cartBadge.textContent = String(cartCount);
-      cartBtn.setAttribute('aria-label', `Giỏ hàng có ${cartCount} sản phẩm`);
+      addToCart(btn.dataset.sku);
+      if (btn._resetTimer) {
+        clearTimeout(btn._resetTimer);
+      }
       btn.textContent = 'Đã thêm';
-      setTimeout(() => {
+      btn._resetTimer = setTimeout(() => {
         btn.textContent = 'Thêm vào giỏ';
       }, 900);
+    });
+
+    cartBtn.addEventListener('click', () => {
+      if (cart.length > 0) {
+        cartFeedback.hidden = true;
+      }
+      renderCart();
+      cartDialog.showModal();
+    });
+
+    closeCartBtn.addEventListener('click', () => cartDialog.close());
+
+    cartContent.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const { action, sku } = btn.dataset;
+      if (action === 'continue') {
+        cartDialog.close();
+      } else if (action === 'decrease') {
+        changeItemQuantity(sku, -1);
+      } else if (action === 'increase') {
+        changeItemQuantity(sku, 1);
+      } else if (action === 'remove') {
+        removeItem(sku);
+      }
+    });
+
+    clearCartBtn.addEventListener('click', () => {
+      cartFeedback.hidden = true;
+      clearCart();
+    });
+
+    checkoutBtn.addEventListener('click', () => {
+      if (cart.length === 0) return;
+      const subtotal = getSubtotal();
+      const shipping = subtotal >= SHIPPING_FREE_THRESHOLD ? 0 : SHIPPING_FEE;
+      const total = subtotal + shipping;
+      const orderCode = `SD-${Math.floor(1000 + Math.random() * 9000)}`;
+      clearCart();
+      cartFeedback.textContent = `Đã đặt hàng thành công (${orderCode}) — tổng ${formatPrice(total)} (mô phỏng)`;
+      cartFeedback.hidden = false;
     });
 
     document.querySelectorAll('.category-btn').forEach((btn) => {
@@ -264,6 +528,8 @@
       }
     });
 
+    syncCartBadge();
+    renderCart();
     renderProducts();
   </script>
 </body>
