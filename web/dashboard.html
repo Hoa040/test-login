@@ -222,7 +222,7 @@
 
     const SHIPPING_FREE_THRESHOLD = 500000;
     const SHIPPING_FEE = 30000;
-    const CART_STORAGE_KEY = user ? `shopdemo_cart_${user}` : 'shopdemo_cart_guest';
+    const CART_STORAGE_KEY = 'shopdemo_cart';
 
     let activeCategory = 'all';
     let searchQuery = '';
@@ -298,60 +298,11 @@
       cartDrawerCount.textContent = `${totalItems} sản phẩm`;
     }
 
-    function renderCart() {
-      syncCartBadge();
-
+    function updateCartSummary() {
       if (cart.length === 0) {
         cartFooter.hidden = true;
-        cartContent.innerHTML = `
-          <div class="cart-empty">
-            <p>Giỏ hàng của bạn đang trống</p>
-            <button type="button" class="submit-btn secondary-btn" data-action="continue">Tiếp tục mua sắm</button>
-          </div>
-        `;
         return;
       }
-
-      const list = document.createElement('ul');
-      list.className = 'cart-list';
-
-      for (const item of cart) {
-        const product = getProductBySku(item.sku);
-        if (!product) continue;
-
-        const li = document.createElement('li');
-        li.className = 'cart-item';
-        li.innerHTML = `
-          <div class="cart-item-thumb" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              ${product.icon}
-            </svg>
-          </div>
-          <div class="cart-item-details">
-            <div class="cart-item-top">
-              <p class="cart-item-name">${product.name}</p>
-              <button type="button" class="cart-remove-btn" data-action="remove" data-sku="${product.sku}" aria-label="Xóa ${product.name}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 6 6 18M6 6l12 12"/>
-                </svg>
-              </button>
-            </div>
-            <span class="cart-item-unit">${formatPrice(product.price)} / sản phẩm</span>
-            <div class="cart-item-bottom">
-              <div class="qty-stepper" role="group" aria-label="Số lượng ${product.name}">
-                <button type="button" class="qty-btn" data-action="decrease" data-sku="${product.sku}" aria-label="Giảm số lượng">−</button>
-                <span class="qty-value">${item.quantity}</span>
-                <button type="button" class="qty-btn" data-action="increase" data-sku="${product.sku}" aria-label="Tăng số lượng">+</button>
-              </div>
-              <span class="cart-item-total">${formatPrice(product.price * item.quantity)}</span>
-            </div>
-          </div>
-        `;
-        list.appendChild(li);
-      }
-
-      cartContent.innerHTML = '';
-      cartContent.appendChild(list);
 
       const subtotal = getSubtotal();
       const shipping = subtotal >= SHIPPING_FREE_THRESHOLD ? 0 : SHIPPING_FEE;
@@ -373,8 +324,71 @@
       cartFooter.hidden = false;
     }
 
+    function createCartItemElement(item, product) {
+      const li = document.createElement('li');
+      li.className = 'cart-item';
+      li.dataset.sku = product.sku;
+      li.innerHTML = `
+        <div class="cart-item-thumb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            ${product.icon}
+          </svg>
+        </div>
+        <div class="cart-item-details">
+          <div class="cart-item-top">
+            <p class="cart-item-name">${product.name}</p>
+            <button type="button" class="cart-remove-btn remove-item-btn" data-action="remove" data-sku="${product.sku}" aria-label="Xóa ${product.name}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          <span class="cart-item-unit">${formatPrice(product.price)} / sản phẩm</span>
+          <div class="cart-item-bottom">
+            <div class="qty-stepper" role="group" aria-label="Số lượng ${product.name}">
+              <button type="button" class="qty-btn qty-decrease" data-action="decrease" data-sku="${product.sku}" aria-label="Giảm số lượng">−</button>
+              <span class="qty-value item-qty">${item.quantity}</span>
+              <button type="button" class="qty-btn qty-increase" data-action="increase" data-sku="${product.sku}" aria-label="Tăng số lượng">+</button>
+            </div>
+            <span class="cart-item-total">${formatPrice(product.price * item.quantity)}</span>
+          </div>
+        </div>
+      `;
+      return li;
+    }
+
+    function renderCart() {
+      syncCartBadge();
+
+      if (cart.length === 0) {
+        cartFooter.hidden = true;
+        cartContent.innerHTML = `
+          <div class="cart-empty" id="cart-empty">
+            <p>Giỏ hàng của bạn đang trống</p>
+            <button type="button" class="submit-btn secondary-btn" data-action="continue">Tiếp tục mua sắm</button>
+          </div>
+        `;
+        return;
+      }
+
+      const list = document.createElement('ul');
+      list.className = 'cart-list';
+      list.id = 'cart-items';
+
+      for (const item of cart) {
+        const product = getProductBySku(item.sku);
+        if (!product) continue;
+        list.appendChild(createCartItemElement(item, product));
+      }
+
+      cartContent.innerHTML = '';
+      cartContent.appendChild(list);
+      updateCartSummary();
+    }
+
     function addToCart(sku) {
-      if (!getProductBySku(sku)) return;
+      const product = getProductBySku(sku);
+      if (!product) return;
       const existing = cart.find((item) => item.sku === sku);
       if (existing) {
         existing.quantity += 1;
@@ -390,16 +404,37 @@
       if (index === -1) return;
       cart[index].quantity += delta;
       if (cart[index].quantity <= 0) {
-        cart.splice(index, 1);
+        removeItem(sku);
+        return;
       }
       saveCart();
-      renderCart();
+      syncCartBadge();
+      const row = cartContent.querySelector(`.cart-item[data-sku="${sku}"]`);
+      const product = getProductBySku(sku);
+      if (row && product) {
+        row.querySelector('.item-qty').textContent = String(cart[index].quantity);
+        row.querySelector('.cart-item-total').textContent = formatPrice(product.price * cart[index].quantity);
+        updateCartSummary();
+      } else {
+        renderCart();
+      }
     }
 
     function removeItem(sku) {
       cart = cart.filter((item) => item.sku !== sku);
       saveCart();
-      renderCart();
+      if (cart.length === 0) {
+        renderCart();
+        return;
+      }
+      syncCartBadge();
+      const row = cartContent.querySelector(`.cart-item[data-sku="${sku}"]`);
+      if (row) {
+        row.remove();
+        updateCartSummary();
+      } else {
+        renderCart();
+      }
     }
 
     function clearCart() {
@@ -443,7 +478,7 @@
             <h3 class="product-name">${product.name}</h3>
             <div class="product-footer">
               <span class="product-price">${formatPrice(product.price)}</span>
-              <button type="button" class="add-cart-btn" data-sku="${product.sku}">Thêm vào giỏ</button>
+              <button type="button" class="add-cart-btn add-to-cart-btn" data-sku="${product.sku}">Thêm vào giỏ</button>
             </div>
           </div>
         `;
