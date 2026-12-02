@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trang chủ bán hàng - ShopDemo</title>
+  <title>Cửa hàng - ShopDemo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="store-body">
@@ -17,45 +20,83 @@
       <search class="header-search">
         <form id="search-form" role="search">
           <label for="search-input" class="visually-hidden">Tìm kiếm sản phẩm</label>
-          <input type="search" id="search-input" name="q" placeholder="Tìm kiếm sản phẩm...">
-          <button type="submit" class="search-btn">Tìm</button>
+          <input type="search" id="search-input" name="q" placeholder="Tìm sản phẩm">
+          <button type="submit" class="search-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <span>Tìm</span>
+          </button>
         </form>
       </search>
 
       <div class="header-actions">
-        <button type="button" class="cart-btn" aria-label="Giỏ hàng có 0 sản phẩm">
-          Giỏ hàng <span class="cart-badge">0</span>
+        <button type="button" id="cart-btn" class="cart-btn" aria-label="Giỏ hàng có 0 sản phẩm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+            <path d="M3 6h18"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span>Giỏ hàng</span>
+          <span id="cart-badge" class="cart-badge">0</span>
         </button>
-        <span id="welcome-user" class="user-pill">Xin chào!</span>
-        <button type="button" id="logout-btn" class="logout-btn">Đăng xuất</button>
+
+        <span id="welcome-user" class="user-pill">admin</span>
+
+        <button type="button" id="logout-btn" class="logout-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" x2="9" y1="12" y2="12"/>
+          </svg>
+          <span>Đăng xuất</span>
+        </button>
       </div>
     </div>
   </header>
 
   <main class="store-main">
-    <h1 id="welcome-heading" class="visually-hidden">Trang chủ bán hàng ShopDemo</h1>
+    <h1 id="welcome-heading" class="visually-hidden">Cửa hàng ShopDemo</h1>
 
-    <section class="banner-skeleton" aria-label="Khung banner khuyến mãi">
-      <div class="skeleton-box banner-title"></div>
-      <div class="skeleton-box banner-sub"></div>
-      <div class="skeleton-box banner-cta"></div>
+    <section class="hero-banner" aria-label="Bộ sưu tập nổi bật">
+      <div>
+        <span class="hero-eyebrow">Bộ sưu tập mới</span>
+        <h2 class="hero-title">Đồ dùng bàn làm việc và nhà bếp tinh gọn</h2>
+        <p class="hero-sub">Chất liệu gốm, gỗ sồi và thép không gỉ cho không gian hằng ngày</p>
+        <div class="hero-actions">
+          <a href="#products-heading" class="hero-cta">Xem sản phẩm</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 280 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="24" y="156" width="232" height="12" rx="4" fill="#FDFBF7" stroke="#1F1B16" stroke-width="1.5"/>
+          <path d="M72 156V84C72 72 82 64 96 64H136" stroke="#1F1B16" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M122 64H158L170 92H110L122 64Z" fill="#1B4D3E" stroke="#1F1B16" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="54" y="148" width="44" height="8" rx="3" fill="#EFE9DF" stroke="#1F1B16" stroke-width="1.5"/>
+          <rect x="158" y="114" width="44" height="42" rx="6" fill="#FDFBF7" stroke="#1F1B16" stroke-width="1.5"/>
+          <path d="M202 124H212C217 124 220 128 220 134C220 140 217 144 212 144H202" stroke="#1F1B16" stroke-width="1.5"/>
+          <line x1="168" y1="126" x2="192" y2="126" stroke="#1B4D3E" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
     </section>
 
-    <section class="category-skeleton-row" aria-label="Danh mục sản phẩm">
-      <div class="skeleton-box category-pill"></div>
-      <div class="skeleton-box category-pill"></div>
-      <div class="skeleton-box category-pill"></div>
-      <div class="skeleton-box category-pill"></div>
-      <div class="skeleton-box category-pill"></div>
+    <section class="category-row" aria-label="Danh mục sản phẩm">
+      <button type="button" class="category-btn" data-category="all" aria-pressed="true">Tất cả</button>
+      <button type="button" class="category-btn" data-category="Bàn làm việc" aria-pressed="false">Bàn làm việc</button>
+      <button type="button" class="category-btn" data-category="Nhà bếp" aria-pressed="false">Nhà bếp</button>
+      <button type="button" class="category-btn" data-category="Đèn & Ánh sáng" aria-pressed="false">Đèn &amp; Ánh sáng</button>
+      <button type="button" class="category-btn" data-category="Lưu trữ" aria-pressed="false">Lưu trữ</button>
     </section>
 
     <section aria-labelledby="products-heading">
       <div class="section-head">
         <h2 id="products-heading">Sản phẩm nổi bật</h2>
-        <span class="skeleton-note">Khung giao diện mẫu (Skeleton)</span>
+        <span id="product-count" class="product-count">8 sản phẩm</span>
       </div>
 
-      <div class="product-grid" id="skeleton-grid"></div>
+      <div class="product-grid" id="product-grid"></div>
     </section>
   </main>
 
@@ -64,7 +105,7 @@
     if (!user) {
       window.location.href = 'login.html';
     } else {
-      document.getElementById('welcome-user').textContent = `Xin chào, ${user}`;
+      document.getElementById('welcome-user').textContent = user;
     }
 
     document.getElementById('logout-btn').addEventListener('click', () => {
@@ -72,26 +113,158 @@
       window.location.href = 'login.html';
     });
 
-    document.getElementById('search-form').addEventListener('submit', (e) => {
-      e.preventDefault();
+    const PRODUCTS = [
+      {
+        sku: 'SD-01',
+        name: 'Ấm rót cà phê cổ ngỗng',
+        category: 'Nhà bếp',
+        price: 680000,
+        icon: '<path d="M6 19h10l-1-9H7l-1 9Z"/><path d="M7 10c0-2 2-3 4-3s4 1 4 3"/><path d="M16 12h3c1.5 0 2 1 2 2.5S20.5 17 19 17h-3"/><path d="M6 14c-2 0-3-1-3-3.5S4 7 5 6"/>'
+      },
+      {
+        sku: 'SD-02',
+        name: 'Kệ màn hình gỗ sồi',
+        category: 'Bàn làm việc',
+        price: 890000,
+        icon: '<rect x="3" y="9" width="18" height="3" rx="1"/><path d="M6 12v6M18 12v6M3 18h18"/>'
+      },
+      {
+        sku: 'SD-03',
+        name: 'Đèn bàn chụp đồng mờ',
+        category: 'Đèn & Ánh sáng',
+        price: 1250000,
+        icon: '<path d="M7 10h10l-2-6H9l-2 6Z"/><path d="M12 10v9"/><path d="M8 19h8"/>'
+      },
+      {
+        sku: 'SD-04',
+        name: 'Ly gốm tráng men nhám',
+        category: 'Nhà bếp',
+        price: 240000,
+        icon: '<path d="M5 7h11v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7Z"/><path d="M16 9h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/>'
+      },
+      {
+        sku: 'SD-05',
+        name: 'Tấm lót bàn vải lanh',
+        category: 'Bàn làm việc',
+        price: 320000,
+        icon: '<rect x="3" y="6" width="18" height="12" rx="2"/><line x1="7" y1="10" x2="13" y2="10"/><line x1="7" y1="14" x2="10" y2="14"/>'
+      },
+      {
+        sku: 'SD-06',
+        name: 'Khay chia ngăn mô-đun',
+        category: 'Lưu trữ',
+        price: 410000,
+        icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><line x1="12" y1="5" x2="12" y2="19"/><line x1="3" y1="12" x2="12" y2="12"/>'
+      },
+      {
+        sku: 'SD-07',
+        name: 'Bình thủy tinh chịu nhiệt',
+        category: 'Nhà bếp',
+        price: 360000,
+        icon: '<path d="M8 4h8l-1 4 2 10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2l2-10-1-4Z"/><line x1="8" y1="13" x2="16" y2="13"/>'
+      },
+      {
+        sku: 'SD-08',
+        name: 'Ống cắm bút nhôm anodized',
+        category: 'Lưu trữ',
+        price: 290000,
+        icon: '<rect x="7" y="8" width="10" height="12" rx="2"/><path d="M10 8V4l2-1 2 1v4"/>'
+      }
+    ];
+
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let cartCount = 0;
+
+    const grid = document.getElementById('product-grid');
+    const countEl = document.getElementById('product-count');
+    const cartBadge = document.getElementById('cart-badge');
+    const cartBtn = document.getElementById('cart-btn');
+    const searchInput = document.getElementById('search-input');
+
+    function formatPrice(amount) {
+      return `${amount.toLocaleString('vi-VN')} ₫`;
+    }
+
+    function renderProducts() {
+      const filtered = PRODUCTS.filter((item) => {
+        const matchesCat = activeCategory === 'all' || item.category === activeCategory;
+        const matchesQuery = !searchQuery || item.name.toLowerCase().includes(searchQuery) || item.category.toLowerCase().includes(searchQuery);
+        return matchesCat && matchesQuery;
+      });
+
+      countEl.textContent = `${filtered.length} sản phẩm`;
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'Không tìm thấy sản phẩm phù hợp';
+        grid.appendChild(empty);
+        return;
+      }
+
+      for (const product of filtered) {
+        const card = document.createElement('article');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <div class="product-thumb" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              ${product.icon}
+            </svg>
+          </div>
+          <div class="product-info">
+            <div class="product-meta">
+              <span>${product.category}</span>
+              <span class="product-sku">${product.sku}</span>
+            </div>
+            <h3 class="product-name">${product.name}</h3>
+            <div class="product-footer">
+              <span class="product-price">${formatPrice(product.price)}</span>
+              <button type="button" class="add-cart-btn" data-sku="${product.sku}">Thêm vào giỏ</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.add-cart-btn');
+      if (!btn) return;
+      cartCount += 1;
+      cartBadge.textContent = String(cartCount);
+      cartBtn.setAttribute('aria-label', `Giỏ hàng có ${cartCount} sản phẩm`);
+      btn.textContent = 'Đã thêm';
+      setTimeout(() => {
+        btn.textContent = 'Thêm vào giỏ';
+      }, 900);
     });
 
-    const grid = document.getElementById('skeleton-grid');
-    for (let i = 0; i < 8; i += 1) {
-      const card = document.createElement('article');
-      card.className = 'product-card-skeleton';
-      card.setAttribute('aria-hidden', 'true');
-      card.innerHTML = `
-        <div class="skeleton-box card-img"></div>
-        <div class="card-body">
-          <div class="skeleton-box card-line long"></div>
-          <div class="skeleton-box card-line medium"></div>
-          <div class="skeleton-box card-price"></div>
-          <div class="skeleton-box card-btn"></div>
-        </div>
-      `;
-      grid.appendChild(card);
-    }
+    document.querySelectorAll('.category-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.category;
+        document.querySelectorAll('.category-btn').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        renderProducts();
+      });
+    });
+
+    document.getElementById('search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      searchQuery = searchInput.value.trim().toLowerCase();
+      renderProducts();
+    });
+
+    searchInput.addEventListener('input', () => {
+      if (!searchInput.value.trim() && searchQuery) {
+        searchQuery = '';
+        renderProducts();
+      }
+    });
+
+    renderProducts();
   </script>
 </body>
 </html>
