@@ -1,0 +1,9 @@
+﻿test_id,scenario,status,expected,actual
+TC01,Thêm 1 sản phẩm vào giỏ hàng,PASS,badge=1; rows=1; qty=1; empty=FALSE; persisted=FALSE; total_change=none,"badge=""1"", rows=1, qty=""1"""
+TC02,Thêm nhiều lần cùng một sản phẩm,PASS,badge=2; rows=1; qty=2; empty=FALSE; persisted=FALSE; total_change=none,"badge=""2"", rows=1, qty=""2"""
+TC03,Thêm hai sản phẩm khác nhau,PASS,badge=2; rows=2; qty=; empty=FALSE; persisted=FALSE; total_change=none,"badge=""2"", rows=2"
+TC04,Tăng số lượng sản phẩm trong giỏ,PASS,badge=3; rows=2; qty=2; empty=FALSE; persisted=FALSE; total_change=increase,"qty=""2"", total=""1.570.000 ₫"" -> ""2.250.000 ₫"""
+TC05,Giảm số lượng sản phẩm trong giỏ,PASS,badge=2; rows=2; qty=1; empty=FALSE; persisted=FALSE; total_change=decrease,"qty=""1"", total=""2.250.000 ₫"" -> ""1.570.000 ₫"""
+TC06,Xóa một sản phẩm khỏi giỏ hàng,PASS,badge=1; rows=1; qty=; empty=FALSE; persisted=FALSE; total_change=none,"rows=1, badge=""1"""
+TC07,Hiển thị trạng thái giỏ hàng trống,PASS,badge=0; rows=0; qty=; empty=TRUE; persisted=FALSE; total_change=none,"emptyVisible=true, badge=""0"", rows=0"
+TC08,Lưu giỏ hàng sau khi tải lại trang,PASS,badge=1; rows=1; qty=1; empty=FALSE; persisted=TRUE; total_change=none,"badge=""1"", rows=1, qty=""1"" after refresh"

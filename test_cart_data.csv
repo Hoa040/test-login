@@ -1,0 +1,9 @@
+﻿test_id,scenario,input,expected_badge,expected_rows,expected_qty,expected_empty,expected_persisted,total_change
+TC01,Thêm 1 sản phẩm vào giỏ hàng,Nhấn thêm vào giỏ cho sản phẩm đầu tiên một lần,1,1,1,FALSE,FALSE,none
+TC02,Thêm nhiều lần cùng một sản phẩm,Nhấn thêm vào giỏ cho cùng sản phẩm hai lần,2,1,2,FALSE,FALSE,none
+TC03,Thêm hai sản phẩm khác nhau,Nhấn thêm vào giỏ cho hai sản phẩm khác nhau mỗi sản phẩm một lần,2,2,,FALSE,FALSE,none
+TC04,Tăng số lượng sản phẩm trong giỏ,Mở giỏ hàng và nhấn nút tăng số lượng một lần,3,2,2,FALSE,FALSE,increase
+TC05,Giảm số lượng sản phẩm trong giỏ,Nhấn nút giảm số lượng một lần sau khi đã tăng số lượng,2,2,1,FALSE,FALSE,decrease
+TC06,Xóa một sản phẩm khỏi giỏ hàng,Xóa một trong hai sản phẩm đang có trong giỏ,1,1,,FALSE,FALSE,none
+TC07,Hiển thị trạng thái giỏ hàng trống,Xóa sản phẩm cuối cùng khỏi giỏ hàng,0,0,,TRUE,FALSE,none
+TC08,Lưu giỏ hàng sau khi tải lại trang,Thêm một sản phẩm rồi tải lại trang,1,1,1,FALSE,TRUE,none
