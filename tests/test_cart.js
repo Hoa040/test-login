@@ -2,7 +2,7 @@ const { Builder, By, until } = require('selenium-webdriver');
 const chrome = require('selenium-webdriver/chrome');
 const path = require('path');
 
-const LOGIN_PAGE_URL = 'file:///' + path.resolve(__dirname, 'web/login.html').replace(/\\/g, '/');
+const LOGIN_PAGE_URL = 'file:///' + path.resolve(__dirname, '../web/login.html').replace(/\\/g, '/');
 const WAIT_TIMEOUT_MS = 5000;
 const DRAWER_ANIMATION_MS = 300;
 
