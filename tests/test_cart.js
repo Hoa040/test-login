@@ -26,8 +26,9 @@ const SELECTORS = {
 
 async function createDriver({ headless = false } = {}) {
   const options = new chrome.Options();
+  options.addArguments('--start-maximized');
   if (headless) {
-    options.addArguments('--headless=new');
+    options.addArguments('--headless=new', '--window-size=1440,900');
   }
   return new Builder().forBrowser('chrome').setChromeOptions(options).build();
 }
@@ -48,6 +49,15 @@ async function resetCart(driver) {
 
 async function getBadgeText(driver) {
   return (await driver.findElement(SELECTORS.cartBadge).getText()).trim();
+}
+
+async function scrollAndClick(driver, element) {
+  await driver.executeScript(
+    "arguments[0].scrollIntoView({ block: 'center', behavior: 'instant' });",
+    element
+  );
+  await driver.wait(until.elementIsVisible(element), WAIT_TIMEOUT_MS);
+  await element.click();
 }
 
 async function openCart(driver) {
@@ -77,7 +87,7 @@ async function testAddSingleProduct(driver) {
   await resetCart(driver);
 
   const buttons = await driver.findElements(SELECTORS.addToCartBtn);
-  await buttons[0].click();
+  await scrollAndClick(driver, buttons[0]);
 
   const badge = await getBadgeText(driver);
   return report(id, name, badge === '1', `expected badge "1", got "${badge}"`);
@@ -89,8 +99,8 @@ async function testStackSameProduct(driver) {
   await resetCart(driver);
 
   const buttons = await driver.findElements(SELECTORS.addToCartBtn);
-  await buttons[0].click();
-  await buttons[0].click();
+  await scrollAndClick(driver, buttons[0]);
+  await scrollAndClick(driver, buttons[0]);
 
   const badge = await getBadgeText(driver);
   await openCart(driver);
@@ -109,8 +119,8 @@ async function testAddMultipleProducts(driver) {
   await resetCart(driver);
 
   const buttons = await driver.findElements(SELECTORS.addToCartBtn);
-  await buttons[0].click();
-  await buttons[1].click();
+  await scrollAndClick(driver, buttons[0]);
+  await scrollAndClick(driver, buttons[1]);
 
   const badge = await getBadgeText(driver);
   await openCart(driver);
@@ -188,7 +198,7 @@ async function testCartPersistenceOnRefresh(driver) {
   await resetCart(driver);
 
   const buttons = await driver.findElements(SELECTORS.addToCartBtn);
-  await buttons[0].click();
+  await scrollAndClick(driver, buttons[0]);
 
   await driver.navigate().refresh();
   await driver.wait(until.elementLocated(SELECTORS.cartBadge), WAIT_TIMEOUT_MS);
