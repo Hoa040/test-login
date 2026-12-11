@@ -20,12 +20,13 @@ Tài liệu tổng hợp thông tin đóng góp của các thành viên, cấu t
 ```text
 test-login/
 ├── tests/                      # 1/ Test scripts (Selenium WebDriver)
-│   ├── test_login.js           # Bộ kiểm thử chức năng Đăng nhập (TC01–TC07)
 │   └── test_cart.js            # Bộ kiểm thử chức năng Giỏ hàng (TC01–TC08)
 ├── data/                       # 2/ Data test
 │   └── test_cart_data.csv      # Dữ liệu đầu vào & kết quả kỳ vọng cho giỏ hàng
 ├── results/                    # Kết quả kiểm thử đã ghi nhận
 │   └── test_cart_results.csv   # Báo cáo kết quả chạy bộ kiểm thử giỏ hàng
+├── archive/                    # Lưu trữ script cũ (không thuộc bộ test chính)
+│   └── test_login.js           # Bộ kiểm thử Đăng nhập (TC01–TC07)
 ├── web/                        # Ứng dụng web mẫu (System Under Test)
 │   ├── login.html
 │   ├── dashboard.html
@@ -50,16 +51,8 @@ test-login/
    ```bash
    npm install
    ```
-3. **Chạy từng bộ kiểm thử:**
-   - Chạy kiểm thử chức năng Đăng nhập (`TC01`–`TC07`):
-     ```bash
-     npm run test:login
-     ```
-   - Chạy kiểm thử chức năng Giỏ hàng (`TC01`–`TC08`):
-     ```bash
-     npm run test:cart
-     ```
-4. **Chạy toàn bộ các bộ kiểm thử:**
+3. **Chạy bộ kiểm thử chức năng Giỏ hàng (`TC01`–`TC08`):**
    ```bash
    npm test
    ```
+   *(Hoặc dùng `npm run test:cart`.)*
