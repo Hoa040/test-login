@@ -1,8 +1,11 @@
+const fs = require('fs');
+const path = require('path');
 const { Builder, By, until } = require('selenium-webdriver');
 const chrome = require('selenium-webdriver/chrome');
-const path = require('path');
 
 const LOGIN_PAGE_URL = 'file:///' + path.resolve(__dirname, '../web/login.html').replace(/\\/g, '/');
+const DATA_CSV_PATH = path.resolve(__dirname, '../data/test_cart_data.csv');
+const RESULTS_CSV_PATH = path.resolve(__dirname, '../results/test_cart_results.csv');
 const WAIT_TIMEOUT_MS = 5000;
 const DRAWER_ANIMATION_MS = 300;
 
@@ -24,7 +27,74 @@ const SELECTORS = {
   cartEmpty: By.id('cart-empty'),
 };
 
-async function createDriver({ headless = false } = {}) {
+function getAddButtonBySku(sku) {
+  return By.css('.add-to-cart-btn[data-sku="' + sku + '"]');
+}
+
+function getCartRowBySku(sku) {
+  return By.css('#cart-items .cart-item[data-sku="' + sku + '"]');
+}
+
+function readCsv(filePath) {
+  // Bỏ BOM UTF-8 nếu file được lưu từ Excel
+  const content = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
+  const lines = content.split(/\r?\n/);
+
+  const nonEmptyLines = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].trim() !== '') {
+      nonEmptyLines.push(lines[i]);
+    }
+  }
+  if (nonEmptyLines.length === 0) return [];
+
+  const headers = nonEmptyLines[0].split(',');
+  for (let i = 0; i < headers.length; i++) {
+    headers[i] = headers[i].trim();
+  }
+
+  const records = [];
+  for (let i = 1; i < nonEmptyLines.length; i++) {
+    const values = nonEmptyLines[i].split(',');
+    const row = {};
+    for (let j = 0; j < headers.length; j++) {
+      const columnName = headers[j];
+      const cellValue = values[j] ? values[j].trim() : '';
+      row[columnName] = cellValue;
+    }
+    records.push(row);
+  }
+  return records;
+}
+
+function formatCsvCell(value) {
+  const text = String(value || '');
+  if (text.includes(',') || text.includes('"') || text.includes('\n')) {
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  return text;
+}
+
+function writeResultsCsv(filePath, rows) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+
+  const lines = ['test_id,scenario,expected,actual,result'];
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const line = [
+      formatCsvCell(row.test_id),
+      formatCsvCell(row.scenario),
+      formatCsvCell(row.expected),
+      formatCsvCell(row.actual),
+      formatCsvCell(row.result),
+    ].join(',');
+    lines.push(line);
+  }
+
+  fs.writeFileSync(filePath, lines.join('\n') + '\n', 'utf8');
+}
+
+async function createDriver(headless) {
   const options = new chrome.Options();
   options.addArguments('--start-maximized');
   if (headless) {
@@ -41,17 +111,15 @@ async function loginToDashboard(driver) {
   await driver.wait(until.urlContains('dashboard.html'), WAIT_TIMEOUT_MS);
 }
 
+// Xóa giỏ hàng trước mỗi case để các test chạy độc lập
 async function resetCart(driver) {
   await driver.executeScript("localStorage.removeItem('shopdemo_cart');");
   await driver.navigate().refresh();
   await driver.wait(until.elementLocated(SELECTORS.addToCartBtn), WAIT_TIMEOUT_MS);
 }
 
-async function getBadgeText(driver) {
-  return (await driver.findElement(SELECTORS.cartBadge).getText()).trim();
-}
-
 async function scrollAndClick(driver, element) {
+  // Cuộn tức thì vào giữa để tránh bị sticky header che hoặc smooth-scroll làm lệch click
   await driver.executeScript(
     "arguments[0].scrollIntoView({ block: 'center', behavior: 'instant' });",
     element
@@ -60,10 +128,16 @@ async function scrollAndClick(driver, element) {
   await element.click();
 }
 
+async function addProduct(driver, sku) {
+  const button = await driver.findElement(getAddButtonBySku(sku));
+  await scrollAndClick(driver, button);
+}
+
 async function openCart(driver) {
   await driver.findElement(SELECTORS.cartBtn).click();
   const dialog = await driver.findElement(SELECTORS.cartDialog);
   await driver.wait(until.elementIsVisible(dialog), WAIT_TIMEOUT_MS);
+  // Chờ CSS transition của drawer chạy xong
   await driver.sleep(DRAWER_ANIMATION_MS);
 }
 
@@ -72,182 +146,214 @@ async function closeCart(driver) {
   await driver.sleep(DRAWER_ANIMATION_MS);
 }
 
-function report(id, name, passed, detail = '') {
-  if (passed) {
-    console.log(`[PASS] ${id}: ${name}`);
-    return true;
+// Tách phần số từ chuỗi tiền kiểu "1.570.000 ₫"
+function parsePrice(text) {
+  const digits = String(text || '').replace(/[^\d]/g, '');
+  if (digits === '') return 0;
+  return Number(digits);
+}
+
+async function runOneTestCase(driver, tc) {
+  await resetCart(driver);
+
+  const skus = tc.product_skus.split(';');
+  const targetSku = skus[0].trim();
+
+  let totalChange = 'none';
+  let totalBefore = '';
+  let totalAfter = '';
+  let isRefreshCase = false;
+
+  if (tc.action === 'add_single' || tc.action === 'add_same_twice' || tc.action === 'add_multiple') {
+    for (let i = 0; i < skus.length; i++) {
+      await addProduct(driver, skus[i].trim());
+    }
+    await openCart(driver);
+  } else if (tc.action === 'increase_qty') {
+    // Dựng sẵn giỏ hàng theo precondition trong CSV
+    await addProduct(driver, 'SD-01');
+    await addProduct(driver, 'SD-02');
+    await openCart(driver);
+
+    totalBefore = (await driver.findElement(SELECTORS.cartTotal).getText()).trim();
+    const row = await driver.findElement(getCartRowBySku(targetSku));
+    await row.findElement(SELECTORS.qtyIncrease).click();
+    totalAfter = (await driver.findElement(SELECTORS.cartTotal).getText()).trim();
+
+    if (parsePrice(totalAfter) > parsePrice(totalBefore)) {
+      totalChange = 'increase';
+    }
+  } else if (tc.action === 'decrease_qty') {
+    await addProduct(driver, 'SD-01');
+    await addProduct(driver, 'SD-01');
+    await addProduct(driver, 'SD-02');
+    await openCart(driver);
+
+    totalBefore = (await driver.findElement(SELECTORS.cartTotal).getText()).trim();
+    const row = await driver.findElement(getCartRowBySku(targetSku));
+    await row.findElement(SELECTORS.qtyDecrease).click();
+    totalAfter = (await driver.findElement(SELECTORS.cartTotal).getText()).trim();
+
+    if (parsePrice(totalAfter) < parsePrice(totalBefore)) {
+      totalChange = 'decrease';
+    }
+  } else if (tc.action === 'remove_item') {
+    await addProduct(driver, 'SD-01');
+    await addProduct(driver, 'SD-02');
+    await openCart(driver);
+
+    const row = await driver.findElement(getCartRowBySku(targetSku));
+    await row.findElement(SELECTORS.removeItemBtn).click();
+  } else if (tc.action === 'remove_last_item') {
+    await addProduct(driver, targetSku);
+    await openCart(driver);
+
+    const row = await driver.findElement(getCartRowBySku(targetSku));
+    await row.findElement(SELECTORS.removeItemBtn).click();
+  } else if (tc.action === 'refresh_after_add') {
+    isRefreshCase = true;
+    for (let i = 0; i < skus.length; i++) {
+      await addProduct(driver, skus[i].trim());
+    }
+    await driver.navigate().refresh();
+    await driver.wait(until.elementLocated(SELECTORS.cartBadge), WAIT_TIMEOUT_MS);
+    await openCart(driver);
+  } else {
+    throw new Error('Không hỗ trợ action: ' + tc.action);
   }
-  console.error(`[FAIL] ${id}: ${name}${detail ? ` (${detail})` : ''}`);
-  return false;
-}
 
-async function testAddSingleProduct(driver) {
-  const id = 'TC01';
-  const name = 'Thêm 1 sản phẩm vào giỏ hàng';
-  await resetCart(driver);
+  const actualBadge = (await driver.findElement(SELECTORS.cartBadge).getText()).trim();
+  const actualRows = (await driver.findElements(SELECTORS.cartItems)).length;
 
-  const buttons = await driver.findElements(SELECTORS.addToCartBtn);
-  await scrollAndClick(driver, buttons[0]);
+  const emptyElements = await driver.findElements(SELECTORS.cartEmpty);
+  let actualEmpty = 'FALSE';
+  if (emptyElements.length > 0 && (await emptyElements[0].isDisplayed())) {
+    actualEmpty = 'TRUE';
+  }
 
-  const badge = await getBadgeText(driver);
-  return report(id, name, badge === '1', `expected badge "1", got "${badge}"`);
-}
+  let actualQty = 'N/A';
+  if (tc.expected_qty !== 'N/A') {
+    const targetRows = await driver.findElements(getCartRowBySku(targetSku));
+    if (targetRows.length > 0) {
+      actualQty = (await targetRows[0].findElement(SELECTORS.itemQty).getText()).trim();
+    } else {
+      actualQty = '0';
+    }
+  }
 
-async function testStackSameProduct(driver) {
-  const id = 'TC02';
-  const name = 'Thêm nhiều lần cùng 1 sản phẩm (cộng dồn số lượng)';
-  await resetCart(driver);
-
-  const buttons = await driver.findElements(SELECTORS.addToCartBtn);
-  await scrollAndClick(driver, buttons[0]);
-  await scrollAndClick(driver, buttons[0]);
-
-  const badge = await getBadgeText(driver);
-  await openCart(driver);
-
-  const rows = await driver.findElements(SELECTORS.cartItems);
-  const qty = rows.length > 0 ? (await rows[0].findElement(SELECTORS.itemQty).getText()).trim() : '';
   await closeCart(driver);
 
-  const passed = badge === '2' && rows.length === 1 && qty === '2';
-  return report(id, name, passed, `badge="${badge}", rows=${rows.length}, qty="${qty}"`);
-}
+  let actualPersisted = 'FALSE';
+  if (isRefreshCase && actualBadge === tc.expected_badge && String(actualRows) === tc.expected_rows) {
+    if (tc.expected_qty === 'N/A' || actualQty === tc.expected_qty) {
+      actualPersisted = 'TRUE';
+    }
+  }
 
-async function testAddMultipleProducts(driver) {
-  const id = 'TC03';
-  const name = 'Thêm nhiều sản phẩm khác nhau';
-  await resetCart(driver);
+  const badgeOk = actualBadge === tc.expected_badge;
+  const rowsOk = String(actualRows) === tc.expected_rows;
+  const qtyOk = tc.expected_qty === 'N/A' || actualQty === tc.expected_qty;
+  const emptyOk = actualEmpty === tc.expected_empty;
+  const persistedOk = actualPersisted === tc.expected_persisted;
+  const totalOk = totalChange === tc.expected_total_change;
 
-  const buttons = await driver.findElements(SELECTORS.addToCartBtn);
-  await scrollAndClick(driver, buttons[0]);
-  await scrollAndClick(driver, buttons[1]);
+  const passed = badgeOk && rowsOk && qtyOk && emptyOk && persistedOk && totalOk;
 
-  const badge = await getBadgeText(driver);
-  await openCart(driver);
-  const rows = await driver.findElements(SELECTORS.cartItems);
+  const expectedText =
+    'badge=' + tc.expected_badge +
+    '; rows=' + tc.expected_rows +
+    '; qty=' + tc.expected_qty +
+    '; empty=' + tc.expected_empty +
+    '; persisted=' + tc.expected_persisted +
+    '; total_change=' + tc.expected_total_change;
 
-  const passed = badge === '2' && rows.length === 2;
-  return report(id, name, passed, `badge="${badge}", rows=${rows.length}`);
-}
+  let totalText = totalChange;
+  if (totalBefore !== '' && totalAfter !== '') {
+    totalText = totalChange + ' (' + totalBefore + ' -> ' + totalAfter + ')';
+  }
 
-async function testIncreaseQuantity(driver) {
-  const id = 'TC04';
-  const name = 'Tăng số lượng sản phẩm trong giỏ';
+  const actualText =
+    'badge=' + actualBadge +
+    '; rows=' + actualRows +
+    '; qty=' + actualQty +
+    '; empty=' + actualEmpty +
+    '; persisted=' + actualPersisted +
+    '; total_change=' + totalText;
 
-  const rows = await driver.findElements(SELECTORS.cartItems);
-  const totalBefore = (await driver.findElement(SELECTORS.cartTotal).getText()).trim();
-
-  await rows[0].findElement(SELECTORS.qtyIncrease).click();
-
-  const qtyAfter = (await rows[0].findElement(SELECTORS.itemQty).getText()).trim();
-  const totalAfter = (await driver.findElement(SELECTORS.cartTotal).getText()).trim();
-
-  const passed = qtyAfter === '2' && totalAfter !== totalBefore;
-  return report(id, name, passed, `qty="${qtyAfter}", total="${totalBefore}" -> "${totalAfter}"`);
-}
-
-async function testDecreaseQuantity(driver) {
-  const id = 'TC05';
-  const name = 'Giảm số lượng sản phẩm trong giỏ';
-
-  const rows = await driver.findElements(SELECTORS.cartItems);
-  const totalBefore = (await driver.findElement(SELECTORS.cartTotal).getText()).trim();
-
-  await rows[0].findElement(SELECTORS.qtyDecrease).click();
-
-  const qtyAfter = (await rows[0].findElement(SELECTORS.itemQty).getText()).trim();
-  const totalAfter = (await driver.findElement(SELECTORS.cartTotal).getText()).trim();
-
-  const passed = qtyAfter === '1' && totalAfter !== totalBefore;
-  return report(id, name, passed, `qty="${qtyAfter}", total="${totalBefore}" -> "${totalAfter}"`);
-}
-
-async function testRemoveItem(driver) {
-  const id = 'TC06';
-  const name = 'Xóa sản phẩm khỏi giỏ hàng';
-
-  const rows = await driver.findElements(SELECTORS.cartItems);
-  await rows[0].findElement(SELECTORS.removeItemBtn).click();
-
-  const rowsAfter = await driver.findElements(SELECTORS.cartItems);
-  const badge = await getBadgeText(driver);
-
-  const passed = rowsAfter.length === 1 && badge === '1';
-  return report(id, name, passed, `rows=${rowsAfter.length}, badge="${badge}"`);
-}
-
-async function testEmptyCartState(driver) {
-  const id = 'TC07';
-  const name = 'Hiển thị trạng thái giỏ hàng trống';
-
-  const rows = await driver.findElements(SELECTORS.cartItems);
-  await rows[0].findElement(SELECTORS.removeItemBtn).click();
-
-  const emptyBanner = await driver.findElement(SELECTORS.cartEmpty);
-  const isDisplayed = await emptyBanner.isDisplayed();
-  const badge = await getBadgeText(driver);
-  await closeCart(driver);
-
-  const passed = isDisplayed && badge === '0';
-  return report(id, name, passed, `emptyVisible=${isDisplayed}, badge="${badge}"`);
-}
-
-async function testCartPersistenceOnRefresh(driver) {
-  const id = 'TC08';
-  const name = 'Lưu trạng thái giỏ hàng khi tải lại trang (F5)';
-  await resetCart(driver);
-
-  const buttons = await driver.findElements(SELECTORS.addToCartBtn);
-  await scrollAndClick(driver, buttons[0]);
-
-  await driver.navigate().refresh();
-  await driver.wait(until.elementLocated(SELECTORS.cartBadge), WAIT_TIMEOUT_MS);
-
-  const badge = await getBadgeText(driver);
-  return report(id, name, badge === '1', `expected badge "1" after refresh, got "${badge}"`);
-}
-
-function printSummary(passed, failed) {
-  console.log(`\nResults: ${passed} passed, ${failed} failed (${passed + failed} total)`);
+  return { passed: passed, expectedText: expectedText, actualText: actualText };
 }
 
 async function runTests() {
-  console.log('Running cart tests...\n');
+  const headless = process.argv.includes('--headless');
+  const testCases = readCsv(DATA_CSV_PATH);
+  console.log('Running ' + testCases.length + ' cart tests from data/test_cart_data.csv...\n');
 
-  const driver = await createDriver({ headless: false });
+  const driver = await createDriver(headless);
+  const results = [];
   let passedCount = 0;
   let failedCount = 0;
-
-  const testCases = [
-    testAddSingleProduct,
-    testStackSameProduct,
-    testAddMultipleProducts,
-    testIncreaseQuantity,
-    testDecreaseQuantity,
-    testRemoveItem,
-    testEmptyCartState,
-    testCartPersistenceOnRefresh,
-  ];
 
   try {
     await loginToDashboard(driver);
 
-    for (const runTest of testCases) {
-      const passed = await runTest(driver);
-      if (passed) passedCount++;
-      else failedCount++;
+    for (let i = 0; i < testCases.length; i++) {
+      const tc = testCases[i];
+      try {
+        const res = await runOneTestCase(driver, tc);
+        if (res.passed) {
+          console.log('[PASS] ' + tc.test_id + ': ' + tc.scenario);
+          passedCount++;
+          results.push({
+            test_id: tc.test_id,
+            scenario: tc.scenario,
+            expected: res.expectedText,
+            actual: res.actualText,
+            result: 'PASS',
+          });
+        } else {
+          console.error('[FAIL] ' + tc.test_id + ': ' + tc.scenario + ' (' + res.actualText + ')');
+          failedCount++;
+          results.push({
+            test_id: tc.test_id,
+            scenario: tc.scenario,
+            expected: res.expectedText,
+            actual: res.actualText,
+            result: 'FAIL',
+          });
+        }
+      } catch (err) {
+        const errorText = 'ERROR: ' + err.message;
+        console.error('[FAIL] ' + tc.test_id + ': ' + tc.scenario + ' (' + errorText + ')');
+        failedCount++;
+        results.push({
+          test_id: tc.test_id,
+          scenario: tc.scenario,
+          expected: 'badge=' + tc.expected_badge + '; rows=' + tc.expected_rows,
+          actual: errorText,
+          result: 'FAIL',
+        });
+      }
     }
-  } catch (error) {
-    console.error('Lỗi trong quá trình chạy kiểm thử:', error);
+  } catch (err) {
+    console.error('Lỗi trong quá trình chạy kiểm thử:', err);
     failedCount++;
   } finally {
     await driver.quit();
+    // Vẫn ghi báo cáo kể cả khi có case bị fail
+    if (results.length > 0) {
+      writeResultsCsv(RESULTS_CSV_PATH, results);
+      console.log('Saved results to results/test_cart_results.csv');
+    }
   }
 
-  printSummary(passedCount, failedCount);
+  console.log('\nResults: ' + passedCount + ' passed, ' + failedCount + ' failed (' + (passedCount + failedCount) + ' total)');
   if (failedCount > 0) {
     process.exitCode = 1;
   }
 }
 
-runTests();
+if (require.main === module) {
+  runTests();
+}
+
+module.exports = { readCsv, writeResultsCsv, parsePrice };
