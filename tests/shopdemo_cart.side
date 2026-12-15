@@ -1,0 +1,1279 @@
+{
+  "id": "shopdemo-cart-side-0001",
+  "version": "2.0",
+  "name": "ShopDemo Cart Tests",
+  "url": "https://hoa040.github.io",
+  "tests": [
+    {
+      "id": "tc01-add-single",
+      "name": "TC01: Thêm 1 sản phẩm vào giỏ hàng",
+      "commands": [
+        {
+          "id": "tc01-01",
+          "comment": "Mở trang đăng nhập",
+          "command": "open",
+          "target": "/test-login/web/login.html",
+          "targets": [],
+          "value": "",
+          "isBreakpoint": false
+        },
+        {
+          "id": "tc01-02",
+          "comment": "",
+          "command": "setWindowSize",
+          "target": "1440x900",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc01-03",
+          "comment": "",
+          "command": "type",
+          "target": "id=username",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "tc01-04",
+          "comment": "",
+          "command": "type",
+          "target": "id=password",
+          "targets": [],
+          "value": "123456"
+        },
+        {
+          "id": "tc01-05",
+          "comment": "",
+          "command": "click",
+          "target": "id=login-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc01-06",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc01-07",
+          "comment": "Reset giỏ hàng về trống",
+          "command": "executeScript",
+          "target": "localStorage.removeItem('shopdemo_cart');",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc01-08",
+          "comment": "",
+          "command": "refresh",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc01-09",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc01-10",
+          "comment": "Thêm SD-01 vào giỏ",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-01\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc01-11",
+          "comment": "Mở giỏ hàng",
+          "command": "click",
+          "target": "css=.cart-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc01-12",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "id=cart-dialog",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc01-13",
+          "comment": "",
+          "command": "pause",
+          "target": "400",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc01-14",
+          "comment": "Kiểm tra badge = 1",
+          "command": "assertText",
+          "target": "css=.cart-badge",
+          "targets": [],
+          "value": "1"
+        },
+        {
+          "id": "tc01-15",
+          "comment": "Kiểm tra số dòng = 1",
+          "command": "executeScript",
+          "target": "return String(document.querySelectorAll('#cart-items .cart-item').length);",
+          "targets": [],
+          "value": "actualRows"
+        },
+        {
+          "id": "tc01-16",
+          "comment": "",
+          "command": "assert",
+          "target": "actualRows",
+          "targets": [],
+          "value": "1"
+        },
+        {
+          "id": "tc01-17",
+          "comment": "Kiểm tra số lượng SD-01 = 1",
+          "command": "assertText",
+          "target": "css=#cart-items .cart-item[data-sku=\"SD-01\"] .item-qty",
+          "targets": [],
+          "value": "1"
+        },
+        {
+          "id": "tc01-18",
+          "comment": "Đóng giỏ hàng",
+          "command": "click",
+          "target": "id=close-cart-btn",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "tc02-add-same-twice",
+      "name": "TC02: Thêm nhiều lần cùng một sản phẩm",
+      "commands": [
+        {
+          "id": "tc02-01",
+          "comment": "",
+          "command": "open",
+          "target": "/test-login/web/login.html",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc02-02",
+          "comment": "",
+          "command": "type",
+          "target": "id=username",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "tc02-03",
+          "comment": "",
+          "command": "type",
+          "target": "id=password",
+          "targets": [],
+          "value": "123456"
+        },
+        {
+          "id": "tc02-04",
+          "comment": "",
+          "command": "click",
+          "target": "id=login-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc02-05",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc02-06",
+          "comment": "Reset giỏ hàng",
+          "command": "executeScript",
+          "target": "localStorage.removeItem('shopdemo_cart');",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc02-07",
+          "comment": "",
+          "command": "refresh",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc02-08",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc02-09",
+          "comment": "Thêm SD-01 lần 1",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-01\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc02-10",
+          "comment": "Thêm SD-01 lần 2",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-01\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc02-11",
+          "comment": "",
+          "command": "click",
+          "target": "css=.cart-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc02-12",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "id=cart-dialog",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc02-13",
+          "comment": "",
+          "command": "pause",
+          "target": "400",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc02-14",
+          "comment": "Kiểm tra badge = 2",
+          "command": "assertText",
+          "target": "css=.cart-badge",
+          "targets": [],
+          "value": "2"
+        },
+        {
+          "id": "tc02-15",
+          "comment": "Kiểm tra gộp thành 1 dòng",
+          "command": "executeScript",
+          "target": "return String(document.querySelectorAll('#cart-items .cart-item').length);",
+          "targets": [],
+          "value": "actualRows"
+        },
+        {
+          "id": "tc02-16",
+          "comment": "",
+          "command": "assert",
+          "target": "actualRows",
+          "targets": [],
+          "value": "1"
+        },
+        {
+          "id": "tc02-17",
+          "comment": "Kiểm tra số lượng SD-01 = 2",
+          "command": "assertText",
+          "target": "css=#cart-items .cart-item[data-sku=\"SD-01\"] .item-qty",
+          "targets": [],
+          "value": "2"
+        },
+        {
+          "id": "tc02-18",
+          "comment": "",
+          "command": "click",
+          "target": "id=close-cart-btn",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "tc03-add-multiple",
+      "name": "TC03: Thêm hai sản phẩm khác nhau",
+      "commands": [
+        {
+          "id": "tc03-01",
+          "comment": "",
+          "command": "open",
+          "target": "/test-login/web/login.html",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc03-02",
+          "comment": "",
+          "command": "type",
+          "target": "id=username",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "tc03-03",
+          "comment": "",
+          "command": "type",
+          "target": "id=password",
+          "targets": [],
+          "value": "123456"
+        },
+        {
+          "id": "tc03-04",
+          "comment": "",
+          "command": "click",
+          "target": "id=login-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc03-05",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc03-06",
+          "comment": "Reset giỏ hàng",
+          "command": "executeScript",
+          "target": "localStorage.removeItem('shopdemo_cart');",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc03-07",
+          "comment": "",
+          "command": "refresh",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc03-08",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc03-09",
+          "comment": "Thêm SD-01",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-01\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc03-10",
+          "comment": "Thêm SD-02",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-02\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc03-11",
+          "comment": "",
+          "command": "click",
+          "target": "css=.cart-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc03-12",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "id=cart-dialog",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc03-13",
+          "comment": "",
+          "command": "pause",
+          "target": "400",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc03-14",
+          "comment": "Kiểm tra badge = 2",
+          "command": "assertText",
+          "target": "css=.cart-badge",
+          "targets": [],
+          "value": "2"
+        },
+        {
+          "id": "tc03-15",
+          "comment": "Kiểm tra số dòng = 2",
+          "command": "executeScript",
+          "target": "return String(document.querySelectorAll('#cart-items .cart-item').length);",
+          "targets": [],
+          "value": "actualRows"
+        },
+        {
+          "id": "tc03-16",
+          "comment": "",
+          "command": "assert",
+          "target": "actualRows",
+          "targets": [],
+          "value": "2"
+        },
+        {
+          "id": "tc03-17",
+          "comment": "",
+          "command": "click",
+          "target": "id=close-cart-btn",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "tc04-increase-qty",
+      "name": "TC04: Tăng số lượng sản phẩm trong giỏ",
+      "commands": [
+        {
+          "id": "tc04-01",
+          "comment": "",
+          "command": "open",
+          "target": "/test-login/web/login.html",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc04-02",
+          "comment": "",
+          "command": "type",
+          "target": "id=username",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "tc04-03",
+          "comment": "",
+          "command": "type",
+          "target": "id=password",
+          "targets": [],
+          "value": "123456"
+        },
+        {
+          "id": "tc04-04",
+          "comment": "",
+          "command": "click",
+          "target": "id=login-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc04-05",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc04-06",
+          "comment": "Reset giỏ hàng",
+          "command": "executeScript",
+          "target": "localStorage.removeItem('shopdemo_cart');",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc04-07",
+          "comment": "",
+          "command": "refresh",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc04-08",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc04-09",
+          "comment": "Precondition: SD-01 (1) và SD-02 (1)",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-01\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc04-10",
+          "comment": "",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-02\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc04-11",
+          "comment": "",
+          "command": "click",
+          "target": "css=.cart-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc04-12",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "id=cart-dialog",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc04-13",
+          "comment": "",
+          "command": "pause",
+          "target": "400",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc04-14",
+          "comment": "Lưu tổng tiền trước khi tăng",
+          "command": "executeScript",
+          "target": "window.__totalBefore = Number(document.getElementById('cart-total').textContent.replace(/[^0-9]/g, ''));",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc04-15",
+          "comment": "Nhấn nút tăng (+) cho SD-01",
+          "command": "click",
+          "target": "css=#cart-items .cart-item[data-sku=\"SD-01\"] .qty-increase",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc04-16",
+          "comment": "Kiểm tra tổng tiền tăng",
+          "command": "executeScript",
+          "target": "const after = Number(document.getElementById('cart-total').textContent.replace(/[^0-9]/g, '')); return String(after > window.__totalBefore);",
+          "targets": [],
+          "value": "isIncreased"
+        },
+        {
+          "id": "tc04-16b",
+          "comment": "",
+          "command": "assert",
+          "target": "isIncreased",
+          "targets": [],
+          "value": "true"
+        },
+        {
+          "id": "tc04-17",
+          "comment": "Kiểm tra badge = 3",
+          "command": "assertText",
+          "target": "css=.cart-badge",
+          "targets": [],
+          "value": "3"
+        },
+        {
+          "id": "tc04-18",
+          "comment": "Kiểm tra số lượng SD-01 = 2",
+          "command": "assertText",
+          "target": "css=#cart-items .cart-item[data-sku=\"SD-01\"] .item-qty",
+          "targets": [],
+          "value": "2"
+        },
+        {
+          "id": "tc04-19",
+          "comment": "",
+          "command": "executeScript",
+          "target": "return String(document.querySelectorAll('#cart-items .cart-item').length);",
+          "targets": [],
+          "value": "actualRows"
+        },
+        {
+          "id": "tc04-20",
+          "comment": "",
+          "command": "assert",
+          "target": "actualRows",
+          "targets": [],
+          "value": "2"
+        },
+        {
+          "id": "tc04-21",
+          "comment": "",
+          "command": "click",
+          "target": "id=close-cart-btn",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "tc05-decrease-qty",
+      "name": "TC05: Giảm số lượng sản phẩm trong giỏ",
+      "commands": [
+        {
+          "id": "tc05-01",
+          "comment": "",
+          "command": "open",
+          "target": "/test-login/web/login.html",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc05-02",
+          "comment": "",
+          "command": "type",
+          "target": "id=username",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "tc05-03",
+          "comment": "",
+          "command": "type",
+          "target": "id=password",
+          "targets": [],
+          "value": "123456"
+        },
+        {
+          "id": "tc05-04",
+          "comment": "",
+          "command": "click",
+          "target": "id=login-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc05-05",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc05-06",
+          "comment": "Reset giỏ hàng",
+          "command": "executeScript",
+          "target": "localStorage.removeItem('shopdemo_cart');",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc05-07",
+          "comment": "",
+          "command": "refresh",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc05-08",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc05-09",
+          "comment": "Precondition: SD-01 (2) và SD-02 (1)",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-01\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc05-10",
+          "comment": "",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-01\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc05-11",
+          "comment": "",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-02\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc05-12",
+          "comment": "",
+          "command": "click",
+          "target": "css=.cart-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc05-13",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "id=cart-dialog",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc05-14",
+          "comment": "",
+          "command": "pause",
+          "target": "400",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc05-14b",
+          "comment": "Lưu tổng tiền trước khi giảm",
+          "command": "executeScript",
+          "target": "window.__totalBefore = Number(document.getElementById('cart-total').textContent.replace(/[^0-9]/g, ''));",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc05-15",
+          "comment": "Nhấn nút giảm (-) cho SD-01",
+          "command": "click",
+          "target": "css=#cart-items .cart-item[data-sku=\"SD-01\"] .qty-decrease",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc05-15b",
+          "comment": "Kiểm tra tổng tiền giảm",
+          "command": "executeScript",
+          "target": "const after = Number(document.getElementById('cart-total').textContent.replace(/[^0-9]/g, '')); return String(after < window.__totalBefore);",
+          "targets": [],
+          "value": "isDecreased"
+        },
+        {
+          "id": "tc05-15c",
+          "comment": "",
+          "command": "assert",
+          "target": "isDecreased",
+          "targets": [],
+          "value": "true"
+        },
+        {
+          "id": "tc05-16",
+          "comment": "Kiểm tra badge = 2",
+          "command": "assertText",
+          "target": "css=.cart-badge",
+          "targets": [],
+          "value": "2"
+        },
+        {
+          "id": "tc05-17",
+          "comment": "Kiểm tra số lượng SD-01 = 1",
+          "command": "assertText",
+          "target": "css=#cart-items .cart-item[data-sku=\"SD-01\"] .item-qty",
+          "targets": [],
+          "value": "1"
+        },
+        {
+          "id": "tc05-18",
+          "comment": "",
+          "command": "executeScript",
+          "target": "return String(document.querySelectorAll('#cart-items .cart-item').length);",
+          "targets": [],
+          "value": "actualRows"
+        },
+        {
+          "id": "tc05-19",
+          "comment": "",
+          "command": "assert",
+          "target": "actualRows",
+          "targets": [],
+          "value": "2"
+        },
+        {
+          "id": "tc05-20",
+          "comment": "",
+          "command": "click",
+          "target": "id=close-cart-btn",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "tc06-remove-item",
+      "name": "TC06: Xóa một sản phẩm khỏi giỏ hàng",
+      "commands": [
+        {
+          "id": "tc06-01",
+          "comment": "",
+          "command": "open",
+          "target": "/test-login/web/login.html",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc06-02",
+          "comment": "",
+          "command": "type",
+          "target": "id=username",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "tc06-03",
+          "comment": "",
+          "command": "type",
+          "target": "id=password",
+          "targets": [],
+          "value": "123456"
+        },
+        {
+          "id": "tc06-04",
+          "comment": "",
+          "command": "click",
+          "target": "id=login-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc06-05",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc06-06",
+          "comment": "Reset giỏ hàng",
+          "command": "executeScript",
+          "target": "localStorage.removeItem('shopdemo_cart');",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc06-07",
+          "comment": "",
+          "command": "refresh",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc06-08",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc06-09",
+          "comment": "Precondition: SD-01 và SD-02",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-01\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc06-10",
+          "comment": "",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-02\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc06-11",
+          "comment": "",
+          "command": "click",
+          "target": "css=.cart-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc06-12",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "id=cart-dialog",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc06-13",
+          "comment": "",
+          "command": "pause",
+          "target": "400",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc06-14",
+          "comment": "Xóa SD-01",
+          "command": "click",
+          "target": "css=#cart-items .cart-item[data-sku=\"SD-01\"] .remove-item-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc06-15",
+          "comment": "Kiểm tra badge = 1",
+          "command": "assertText",
+          "target": "css=.cart-badge",
+          "targets": [],
+          "value": "1"
+        },
+        {
+          "id": "tc06-16",
+          "comment": "Kiểm tra số dòng = 1",
+          "command": "executeScript",
+          "target": "return String(document.querySelectorAll('#cart-items .cart-item').length);",
+          "targets": [],
+          "value": "actualRows"
+        },
+        {
+          "id": "tc06-17",
+          "comment": "",
+          "command": "assert",
+          "target": "actualRows",
+          "targets": [],
+          "value": "1"
+        },
+        {
+          "id": "tc06-18",
+          "comment": "",
+          "command": "click",
+          "target": "id=close-cart-btn",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "tc07-remove-last-item",
+      "name": "TC07: Hiển thị trạng thái giỏ hàng trống",
+      "commands": [
+        {
+          "id": "tc07-01",
+          "comment": "",
+          "command": "open",
+          "target": "/test-login/web/login.html",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc07-02",
+          "comment": "",
+          "command": "type",
+          "target": "id=username",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "tc07-03",
+          "comment": "",
+          "command": "type",
+          "target": "id=password",
+          "targets": [],
+          "value": "123456"
+        },
+        {
+          "id": "tc07-04",
+          "comment": "",
+          "command": "click",
+          "target": "id=login-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc07-05",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc07-06",
+          "comment": "Reset giỏ hàng",
+          "command": "executeScript",
+          "target": "localStorage.removeItem('shopdemo_cart');",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc07-07",
+          "comment": "",
+          "command": "refresh",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc07-08",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc07-09",
+          "comment": "Thêm duy nhất SD-02",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-02\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc07-10",
+          "comment": "",
+          "command": "click",
+          "target": "css=.cart-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc07-11",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "id=cart-dialog",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc07-12",
+          "comment": "",
+          "command": "pause",
+          "target": "400",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc07-13",
+          "comment": "Xóa SD-02",
+          "command": "click",
+          "target": "css=#cart-items .cart-item[data-sku=\"SD-02\"] .remove-item-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc07-14",
+          "comment": "Kiểm tra badge = 0",
+          "command": "assertText",
+          "target": "css=.cart-badge",
+          "targets": [],
+          "value": "0"
+        },
+        {
+          "id": "tc07-15",
+          "comment": "Kiểm tra hiển thị giỏ trống",
+          "command": "assertElementPresent",
+          "target": "id=cart-empty",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc07-16",
+          "comment": "",
+          "command": "click",
+          "target": "id=close-cart-btn",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "tc08-refresh-after-add",
+      "name": "TC08: Lưu giỏ hàng sau khi tải lại trang",
+      "commands": [
+        {
+          "id": "tc08-01",
+          "comment": "",
+          "command": "open",
+          "target": "/test-login/web/login.html",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc08-02",
+          "comment": "",
+          "command": "type",
+          "target": "id=username",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "tc08-03",
+          "comment": "",
+          "command": "type",
+          "target": "id=password",
+          "targets": [],
+          "value": "123456"
+        },
+        {
+          "id": "tc08-04",
+          "comment": "",
+          "command": "click",
+          "target": "id=login-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc08-05",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc08-06",
+          "comment": "Reset giỏ hàng",
+          "command": "executeScript",
+          "target": "localStorage.removeItem('shopdemo_cart');",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc08-07",
+          "comment": "",
+          "command": "refresh",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc08-08",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.add-to-cart-btn",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc08-09",
+          "comment": "Thêm SD-01",
+          "command": "click",
+          "target": "css=.add-to-cart-btn[data-sku=\"SD-01\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc08-10",
+          "comment": "Tải lại trang (F5)",
+          "command": "refresh",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc08-11",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=.cart-badge",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc08-12",
+          "comment": "",
+          "command": "click",
+          "target": "css=.cart-btn",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc08-13",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "id=cart-dialog",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "tc08-14",
+          "comment": "",
+          "command": "pause",
+          "target": "400",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "tc08-15",
+          "comment": "Kiểm tra badge vẫn là 1",
+          "command": "assertText",
+          "target": "css=.cart-badge",
+          "targets": [],
+          "value": "1"
+        },
+        {
+          "id": "tc08-16",
+          "comment": "Kiểm tra vẫn còn 1 dòng",
+          "command": "executeScript",
+          "target": "return String(document.querySelectorAll('#cart-items .cart-item').length);",
+          "targets": [],
+          "value": "actualRows"
+        },
+        {
+          "id": "tc08-17",
+          "comment": "",
+          "command": "assert",
+          "target": "actualRows",
+          "targets": [],
+          "value": "1"
+        },
+        {
+          "id": "tc08-18",
+          "comment": "Kiểm tra SD-01 vẫn SL = 1",
+          "command": "assertText",
+          "target": "css=#cart-items .cart-item[data-sku=\"SD-01\"] .item-qty",
+          "targets": [],
+          "value": "1"
+        },
+        {
+          "id": "tc08-19",
+          "comment": "",
+          "command": "click",
+          "target": "id=close-cart-btn",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "shopdemo-cart-suite",
+      "name": "Cart Test Suite (TC01-TC08)",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": [
+        "tc01-add-single",
+        "tc02-add-same-twice",
+        "tc03-add-multiple",
+        "tc04-increase-qty",
+        "tc05-decrease-qty",
+        "tc06-remove-item",
+        "tc07-remove-last-item",
+        "tc08-refresh-after-add"
+      ]
+    }
+  ],
+  "urls": [
+    "https://hoa040.github.io"
+  ],
+  "plugins": []
+}
