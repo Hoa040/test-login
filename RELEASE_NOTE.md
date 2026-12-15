@@ -8,7 +8,7 @@ Tài liệu tổng hợp thông tin đóng góp của các thành viên, cấu t
 
 | STT | Họ và tên | MSSV | Nhiệm vụ phụ trách | % Đóng góp |
 | --- | --- | --- | --- | --- |
-| 1 | Lý Thị Hoa | 3120223062 | Viết bộ test scripts Selenium (`tests/test_login.js`, `tests/test_cart.js`) | 36% |
+| 1 | Lý Thị Hoa | 3120223062 | Viết bộ test scripts Selenium (`tests/test_cart.js`) | 36% |
 | 2 | Trần Anh Pha | 3120223148 | Xây dựng giao diện web mẫu (`web/`), viết `README.md` và `RELEASE_NOTE.md` | 32% |
 | 3 | Nguyễn Hồ Tường Vy | 3120223241 | Chuẩn bị dữ liệu kiểm thử (`data/test_cart_data.csv`) | 32% |
 | **Tổng** | | | | **100%** |
@@ -25,8 +25,6 @@ test-login/
 │   └── test_cart_data.csv      # Dữ liệu đầu vào & kết quả kỳ vọng cho giỏ hàng
 ├── results/                    # Kết quả kiểm thử đã ghi nhận
 │   └── test_cart_results.csv   # Báo cáo kết quả chạy bộ kiểm thử giỏ hàng
-├── archive/                    # Lưu trữ script cũ (không thuộc bộ test chính)
-│   └── test_login.js           # Bộ kiểm thử Đăng nhập (TC01–TC07)
 ├── web/                        # Ứng dụng web mẫu (System Under Test)
 │   ├── login.html
 │   ├── dashboard.html
