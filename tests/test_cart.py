@@ -93,7 +93,7 @@ def login_to_dashboard(driver, login_url):
     WebDriverWait(driver, WAIT_TIMEOUT_S).until(EC.url_contains("dashboard.html"))
 
 
-def reset_cart(driver):
+def reset_cart(driver):    
     driver.execute_script("localStorage.removeItem('shopdemo_cart');")
     driver.refresh()
     WebDriverWait(driver, WAIT_TIMEOUT_S).until(
@@ -287,7 +287,24 @@ def run_tests():
         if idx + 1 < len(sys.argv):
             login_url = sys.argv[idx + 1]
 
+    selected_ids = []
+    if "--tc" in sys.argv:
+        idx = sys.argv.index("--tc") + 1
+        while idx < len(sys.argv) and not sys.argv[idx].startswith("--"):
+            selected_ids.append(sys.argv[idx].upper())
+            idx = idx + 1
+
     test_cases = read_csv(DATA_CSV_PATH)
+    if len(selected_ids) > 0:
+        filtered = []
+        for tc in test_cases:
+            if tc["test_id"].upper() in selected_ids:
+                filtered.append(tc)
+        test_cases = filtered
+        if len(test_cases) == 0:
+            print(f"Không tìm thấy test case nào khớp với: {', '.join(selected_ids)}")
+            sys.exit(1)
+
     print(f"Running {len(test_cases)} cart tests from data/test_cart_data.csv...")
     print(f"Target URL: {login_url}\n")
 
